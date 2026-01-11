@@ -1,25 +1,35 @@
-import logo from './logo.svg';
-import './App.css';
+import {forwardRef,useRef,useImperativeHandle} from "react"
 
-function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
+//子组件
+
+const Son =forwardRef((props,ref)=>{
+  //实现聚焦逻辑
+  const inputRef = useRef(null)
+  const focusHandler=()=>{
+    inputRef.current.focus()
+  }
+
+  //把聚焦方法暴露出去
+  useImperativeHandle(ref,()=>{
+    return{
+      //暴露方法
+      focusHandler
+    }
+  })
+  return <input type ="text" ref={inputRef}/>
+})
+
+//父组件
+function App(){
+  const sonRef=useRef(null)
+  const focusHandler=()=>{
+      console.log(sonRef.current)
+      sonRef.current.focusHandler()
+  }
+  return(
+    <>
+    <Son ref={sonRef}/>
+    <button onClick={focusHandler}>focus</button>
+    </>
+  )
 }
-
-export default App;
